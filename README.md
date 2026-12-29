@@ -12,6 +12,8 @@ indicatieve verwachting.
   publieke prijs die Home Assistant via de Nord Pool- of ENTSO-E-integratie gebruikt.
 - Een GitHub Action haalt elk half uur de BE-kwartierprijzen op via de publieke
   [Energy-Charts API](https://api.energy-charts.info) (geen API-sleutel nodig) en publiceert de site op GitHub Pages.
+  Is de API onbereikbaar, dan volgen nieuwe pogingen en worden zo nodig de laatst gepubliceerde prijzen
+  hergebruikt. De Action faalt pas als ook die verlopen zijn.
 - De browser rekent de all-in prijs uit met de parameters in [`tariffs.js`](tariffs.js):
 
 ```

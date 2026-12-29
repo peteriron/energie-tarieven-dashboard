@@ -5,7 +5,8 @@ on:
     branches: [main]
   schedule:
     # elk half uur; day-ahead-prijzen voor morgen verschijnen rond 13u Belgische tijd
-    - cron: "*/30 * * * *"
+    # (niet op :00/:30, dan is de planner van GitHub het drukst)
+    - cron: "7,37 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,15 +21,17 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 35
     environment:
       name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - name: EPEX SPOT BE day-ahead prijzen ophalen
+        id: prices
         run: node scripts/fetch-prices.mjs 90
       - name: Site samenstellen
         run: |
@@ -39,5 +42,19 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
-      - id: deployment
+      - name: Publiceren
+        id: deployment
+        continue-on-error: true
         uses: actions/deploy-pages@v4
+      - name: Even wachten na mislukte publicatie
+        if: steps.deployment.outcome == 'failure'
+        run: sleep 30
+      - name: Opnieuw publiceren
+        id: deployment-retry
+        if: steps.deployment.outcome == 'failure'
+        uses: actions/deploy-pages@v4
+      - name: Controleren of de prijzen nog actueel zijn
+        if: steps.prices.outputs.expired == 'true'
+        run: |
+          echo "::error::Energy-Charts is al te lang onbereikbaar: de prijs van het huidige kwartier ontbreekt."
+          exit 1
