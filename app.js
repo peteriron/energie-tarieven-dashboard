@@ -456,7 +456,7 @@ function renderStatus() {
   const hasNow = known.has(quarterStart(nowSec()));
   dot.className = `dot ${hasNow && ageH < 3 ? "live" : "stale"}`;
   txt.textContent = `Data t.e.m. ${fmtDayTime.format(new Date((lastKnownT + Q) * 1000))} · bijgewerkt ${fmtTime.format(upd)}`;
-  document.getElementById("updated").textContent = `Laatste update: ${fmtDayTime.format(upd)}.`;
+  document.getElementById("updated").textContent = `Bron: ${raw.source}. Laatste update: ${fmtDayTime.format(upd)}.`;
 }
 
 function renderAll() {

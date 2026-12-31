@@ -56,5 +56,5 @@ jobs:
       - name: Controleren of de prijzen nog actueel zijn
         if: steps.prices.outputs.expired == 'true'
         run: |
-          echo "::error::Energy-Charts is al te lang onbereikbaar: de prijs van het huidige kwartier ontbreekt."
+          echo "::error::De prijs van het huidige kwartier ontbreekt: Energy-Charts en Nord Pool leverden geen van beide actuele prijzen."
           exit 1
