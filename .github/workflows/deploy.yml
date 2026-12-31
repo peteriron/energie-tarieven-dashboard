@@ -26,8 +26,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url || steps.deployment-retry.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: EPEX SPOT BE day-ahead prijzen ophalen
@@ -38,21 +38,21 @@ jobs:
           mkdir -p _site/data
           cp index.html app.js style.css tariffs.js _site/
           cp data/prices.json _site/data/
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: _site
       - name: Publiceren
         id: deployment
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: Even wachten na mislukte publicatie
         if: steps.deployment.outcome == 'failure'
         run: sleep 30
       - name: Opnieuw publiceren
         id: deployment-retry
         if: steps.deployment.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: Controleren of de prijzen nog actueel zijn
         if: steps.prices.outputs.expired == 'true'
         run: |
